@@ -10,6 +10,7 @@
            -> left_wheel_link / right_wheel_link
            -> caster_link
            -> imu_link
+           -> (chassis_link) -> laser
 
   The chassis is one mesh file (meshes/chassis.stl): an 80 x 41 x 34 cm body (55 cm back block + 25 cm nose) with a flat
   sloped nose. The same mesh is used for visual and collision (it is a convex shape).
@@ -29,16 +30,17 @@
   <xacro:property name="caster_x_from_back" value="0.72"/>
   <xacro:property name="chassis_mass"       value="8.0"/>
 
+  <!-- LiDAR (RPLIDAR A1) mounted directly on the chassis top -->
+  <xacro:property name="chassis_top_z"      value="0.34"/>   <!-- chassis height (34 cm body) -->
+  <xacro:property name="lidar_x_from_back"  value="0.15"/>   <!-- 15 cm from the chassis back -->
+  <xacro:property name="lidar_y"            value="0.0"/>    <!-- 20 cm from each side = centered on the 41 cm width -->
+  <xacro:property name="lidar_scan_z"       value="0.0345"/> <!-- RPLIDAR A1 scan plane above its bottom (approx., check datasheet) -->
+  <xacro:property name="lidar_yaw"          value="0.0"/>    <!-- rotate if the LiDAR is mounted turned -->
+
   <!-- IMU position relative to base_link (wheel axle center). Measure and change these. -->
   <xacro:property name="imu_x"              value="0.0"/>
   <xacro:property name="imu_y"              value="0.0"/>
   <xacro:property name="imu_z"              value="0.06"/>
-
-  <!-- Lidar (RPLidar A1). ALL ESTIMATES: re-measure after the chassis is built -->
-  <xacro:property name="lidar_x_from_back"       value="0.40"/>  <!-- ESTIMATE: middle of chassis, +-5 cm -->
-  <xacro:property name="lidar_y"                 value="0.0"/>   <!-- centered -->
-  <xacro:property name="lidar_height_from_floor" value="0.78"/>  <!-- ESTIMATE: 75-80 cm, depends on table height -->
-  <xacro:property name="lidar_yaw"               value="0.0"/>   <!-- cable side faces the back -->
 
   <!-- ===================== Materials ===================== -->
   <material name="white">
@@ -196,24 +198,40 @@
     <mu2>0.0</mu2>
   </gazebo>
 
-<!-- ===================== Lidar ===================== -->
-  <!-- Link is named "laser" because sllidar_ros2 publishes /scan with frame_id "laser" -->
+  <!-- ===================== LiDAR (Slamtec RPLIDAR A1) ===================== -->
+  <!-- laser frame = the scan plane, x forward, z up. Use frame_id = "laser" in the driver (sllidar_ros2).
+       Mounted directly on the chassis top, 15 cm from the back, centered on the width. -->
   <joint name="laser_joint" type="fixed">
-    <parent link="base_link"/>
+    <parent link="chassis_link"/>
     <child link="laser"/>
-    <origin xyz="${lidar_x_from_back - axle_from_back} ${lidar_y} ${lidar_height_from_floor - wheel_radius}"
-            rpy="0 0 ${lidar_yaw}"/>
+    <origin xyz="${lidar_x_from_back} ${lidar_y} ${chassis_top_z + lidar_scan_z}" rpy="0 0 ${lidar_yaw}"/>
   </joint>
 
   <link name="laser">
+    <inertial>
+      <origin xyz="0 0 -0.01" rpy="0 0 0"/>
+      <mass value="0.17"/>
+      <inertia ixx="0.0001" ixy="0.0" ixz="0.0" iyy="0.0001" iyz="0.0" izz="0.0001"/>
+    </inertial>
+    <!-- base box 96.8 x 70.3 x 23.5 mm -->
     <visual>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry>
-        <mesh filename="package://waiter_description/meshes/laser_link.STL"/>
-      </geometry>
+      <origin xyz="0 0 ${-lidar_scan_z + 0.01175}" rpy="0 0 0"/>
+      <geometry><box size="0.0968 0.0703 0.0235"/></geometry>
       <material name="black"/>
     </visual>
+    <!-- spinning head -->
+    <visual>
+      <origin xyz="0 0 ${-0.0095}" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.035" length="0.019"/></geometry>
+      <material name="black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${-lidar_scan_z + 0.01175}" rpy="0 0 0"/>
+      <geometry><box size="0.0968 0.0703 0.0235"/></geometry>
+    </collision>
   </link>
+
+  <!-- Camera (Rapoo C260) will be added later on chassis_link, facing +x -->
 
   <!-- ===================== ros2_control ===================== -->
   <xacro:include filename="$(find waiter_description)/urdf/waiter_control.xacro"/>
