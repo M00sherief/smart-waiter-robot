@@ -1,0 +1,50 @@
+tables:
+  3:
+    center:
+      x: 0.317
+      y: 3.127
+    samples: 300
+    serving_points:
+    - side: tag_side
+      x: 0.52
+      y: 2.198
+      yaw: 1.786
+    - side: side_1
+      x: 1.294
+      y: 3.34
+      yaw: -2.926
+    - side: side_2
+      x: -0.66
+      y: 2.913
+      yaw: 0.215
+    size:
+      depth: 0.6
+      width: 0.7
+    standoff: 0.65
+    yaw: -1.356
+  17:
+    center:
+      x: -2.818
+      y: 0.369
+    samples: 24
+    serving_points:
+    - side: tag_side
+      x: -2.106
+      y: -0.261
+      yaw: 2.417
+    - side: side_1
+      x: -2.155
+      y: 1.118
+      yaw: -2.295
+    - side: side_2
+      x: -3.481
+      y: -0.38
+      yaw: 0.846
+    size:
+      depth: 0.6
+      width: 0.7
+    standoff: 0.65
+    yaw: -0.725
+    
+kitchen: {x: 2.53, y: 0.06, yaw: 0.0}
+dock: {x: 1.03, y: -3.89, yaw: 0.0}

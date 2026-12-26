@@ -232,7 +232,32 @@
   </link>
 
   <!-- Camera (Rapoo C260) will be added later on chassis_link, facing +x -->
+  <!-- ===================== Camera (ESTIMATE: measure on the robot) ===================== -->
+  <xacro:property name="camera_x" value="0.33"/>  <!-- forward from wheel axle -->
+  <xacro:property name="camera_y" value="0.15"/>  <!-- + is the robot's left -->
+  <xacro:property name="camera_z" value="0.30"/>  <!-- above wheel axle -->
 
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+    <origin xyz="${camera_x} ${camera_y} ${camera_z}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="camera_link">
+    <visual>
+      <geometry><box size="0.03 0.08 0.04"/></geometry>
+      <material name="black"/>
+    </visual>
+  </link>
+
+  <!-- Camera image axes: z forward, x right, y down -->
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="camera_link"/>
+    <child link="camera_optical_link"/>
+    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+  </joint>
+
+  <link name="camera_optical_link"/>
   <!-- ===================== ros2_control ===================== -->
   <xacro:include filename="$(find waiter_description)/urdf/waiter_control.xacro"/>
 
