@@ -1,57 +1,60 @@
 <?xml version="1.0"?>
 <!--
-  Waiter robot: custom chassis + 2 hoverboard wheels + 1 front ball caster.
+  Waiter robot: chassis mesh + 2 hoverboard wheels + 2 swivel casters + 2 side trays + front camera.
   Frames: x forward, y left, z up. Units: meters, kg, radians.
-
-  TF tree:
-    base_footprint (on the ground, under the wheel axle)
-      -> base_link (wheel axle center, z = wheel radius)
-           -> chassis_link
-           -> left_wheel_link / right_wheel_link
-           -> caster_link
-           -> imu_link
-           -> (chassis_link) -> laser
-
-  The chassis is one mesh file (meshes/chassis.stl): an 80 x 41 x 34 cm body (55 cm back block + 25 cm nose) with a flat
-  sloped nose. The same mesh is used for visual and collision (it is a convex shape).
-  Change the properties below to resize the wheels, track width, etc.
+  Items marked ESTIMATE must be measured on the robot.
 -->
 <robot name="waiter_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
   <!-- ===================== Properties ===================== -->
-  <xacro:property name="wheel_radius"       value="0.095"/>  <!-- 19 cm diameter -->
-  <xacro:property name="wheel_width"        value="0.055"/>
-  <xacro:property name="wheel_mass"         value="2.0"/>
-  <xacro:property name="track_width"        value="0.51"/>   <!-- center to center of the wheels -->
-  <xacro:property name="ground_clearance"   value="0.12"/>   <!-- chassis floor above ground (sits on the hoverboard deck) -->
-  <xacro:property name="axle_from_back"     value="0.30"/>   <!-- axle distance from chassis back -->
-  <xacro:property name="caster_radius"      value="0.03"/>
-  <xacro:property name="caster_mass"        value="0.2"/>
-  <xacro:property name="caster_x_from_back" value="0.72"/>
-  <xacro:property name="chassis_mass"       value="8.0"/>
+  <xacro:property name="wheel_radius"     value="0.095"/>
+  <xacro:property name="wheel_width"      value="0.055"/>
+  <xacro:property name="wheel_mass"       value="2.0"/>
+  <xacro:property name="track_width"      value="0.51"/>   <!-- wheel center to center -->
+  <xacro:property name="ground_clearance" value="0.12"/>   <!-- ESTIMATE: chassis floor above ground -->
+  <xacro:property name="axle_from_back"   value="0.05"/>   <!-- ESTIMATE: wheel axle from rear face -->
+  <xacro:property name="chassis_mass"     value="8.0"/>
 
-  <!-- LiDAR (RPLIDAR A1) mounted directly on the chassis top -->
-  <xacro:property name="chassis_top_z"      value="0.34"/>   <!-- chassis height (34 cm body) -->
-  <xacro:property name="lidar_x_from_back"  value="0.15"/>   <!-- 15 cm from the chassis back -->
-  <xacro:property name="lidar_y"            value="0.0"/>    <!-- 20 cm from each side = centered on the 41 cm width -->
-  <xacro:property name="lidar_scan_z"       value="0.0345"/> <!-- RPLIDAR A1 scan plane above its bottom (approx., check datasheet) -->
-  <xacro:property name="lidar_yaw"          value="0.0"/>    <!-- rotate if the LiDAR is mounted turned -->
+  <!-- Casters (sketch: 50 cm ahead of the axle, 23 cm apart) -->
+  <xacro:property name="caster_x"         value="0.50"/>
+  <xacro:property name="caster_spacing"   value="0.23"/>
+  <xacro:property name="caster_radius"    value="0.0375"/> <!-- ESTIMATE -->
+  <xacro:property name="caster_mass"      value="0.2"/>
 
-  <!-- IMU position relative to base_link (wheel axle center). Measure and change these. -->
-  <xacro:property name="imu_x"              value="0.0"/>
-  <xacro:property name="imu_y"              value="0.0"/>
-  <xacro:property name="imu_z"              value="0.06"/>
+  <!-- Side trays (sketch: 54 x 12 cm, 9 cm cup holes) -->
+  <xacro:property name="tray_length"      value="0.54"/>
+  <xacro:property name="tray_width"       value="0.12"/>
+  <xacro:property name="tray_thickness"   value="0.012"/>  <!-- ESTIMATE -->
+  <xacro:property name="tray_height"      value="0.22"/>   <!-- ESTIMATE: above chassis floor -->
+  <xacro:property name="tray_mass"        value="0.5"/>    <!-- ESTIMATE -->
+  <xacro:property name="chassis_width"    value="0.41"/>
+  <xacro:property name="hole_radius"      value="0.045"/>
+
+  <!-- LiDAR (RPLIDAR A1) on the chassis top -->
+  <xacro:property name="chassis_top_z"     value="0.34"/>
+  <xacro:property name="lidar_x_from_back" value="0.15"/>
+  <xacro:property name="lidar_y"           value="0.0"/>
+  <xacro:property name="lidar_scan_z"      value="0.0345"/>
+  <xacro:property name="lidar_yaw"         value="0.0"/>
+
+  <!-- Front camera on a 7 x 4 cm mount, front left corner -->
+  <xacro:property name="camera_x_from_back" value="0.57"/> <!-- ESTIMATE -->
+  <xacro:property name="camera_y"           value="0.17"/> <!-- ESTIMATE, + is left -->
+  <xacro:property name="camera_height"      value="0.31"/> <!-- ESTIMATE: above chassis floor -->
+
+  <!-- IMU relative to base_link -->
+  <xacro:property name="imu_x" value="0.0"/>
+  <xacro:property name="imu_y" value="0.0"/>
+  <xacro:property name="imu_z" value="0.06"/>
 
   <!-- ===================== Materials ===================== -->
-  <material name="white">
-    <color rgba="0.95 0.95 0.95 1.0"/>
-  </material>
-  <material name="black">
-    <color rgba="0.08 0.08 0.08 1.0"/>
-  </material>
-  <material name="grey">
-    <color rgba="0.55 0.55 0.58 1.0"/>
-  </material>
+  <material name="white"><color rgba="0.95 0.95 0.95 1.0"/></material>
+  <material name="black"><color rgba="0.08 0.08 0.08 1.0"/></material>
+  <material name="grey"><color rgba="0.55 0.55 0.58 1.0"/></material>
+  <material name="red"><color rgba="0.80 0.08 0.08 1.0"/></material>
+  <material name="wood"><color rgba="0.70 0.55 0.35 1.0"/></material>
+  <material name="window"><color rgba="0.25 0.02 0.04 1.0"/></material>
+  <material name="glass"><color rgba="0.10 0.25 0.55 1.0"/></material>
 
   <!-- ===================== Macros ===================== -->
   <xacro:macro name="wheel" params="prefix y_pos">
@@ -63,12 +66,10 @@
       <limit effort="10.0" velocity="20.0"/>
       <dynamics damping="0.01" friction="0.01"/>
     </joint>
-
     <link name="${prefix}_wheel_link">
       <inertial>
         <origin xyz="0 0 0" rpy="0 0 0"/>
         <mass value="${wheel_mass}"/>
-        <!-- cylinder with its axis along Y -->
         <inertia ixx="${wheel_mass/12*(3*wheel_radius*wheel_radius + wheel_width*wheel_width)}" ixy="0.0" ixz="0.0"
                  iyy="${wheel_mass*wheel_radius*wheel_radius/2}" iyz="0.0"
                  izz="${wheel_mass/12*(3*wheel_radius*wheel_radius + wheel_width*wheel_width)}"/>
@@ -83,34 +84,101 @@
         <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
       </collision>
     </link>
-
     <gazebo reference="${prefix}_wheel_link">
       <mu1>1.0</mu1>
       <mu2>1.0</mu2>
     </gazebo>
   </xacro:macro>
 
-  <!-- ===================== base_footprint and base_link ===================== -->
-  <link name="base_footprint"/>
+  <!-- Swivel caster, modelled as a frictionless ball with a post -->
+  <xacro:macro name="caster" params="prefix y_pos">
+    <joint name="${prefix}_caster_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${prefix}_caster_link"/>
+      <origin xyz="${caster_x} ${y_pos} ${caster_radius - wheel_radius}" rpy="0 0 0"/>
+    </joint>
+    <link name="${prefix}_caster_link">
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="${caster_mass}"/>
+        <inertia ixx="${0.4*caster_mass*caster_radius*caster_radius}" ixy="0.0" ixz="0.0"
+                 iyy="${0.4*caster_mass*caster_radius*caster_radius}" iyz="0.0"
+                 izz="${0.4*caster_mass*caster_radius*caster_radius}"/>
+      </inertial>
+      <visual>
+        <geometry><sphere radius="${caster_radius}"/></geometry>
+        <material name="red"/>
+      </visual>
+      <collision>
+        <geometry><sphere radius="${caster_radius}"/></geometry>
+      </collision>
+      <visual>
+        <origin xyz="0 0 ${caster_radius + (ground_clearance - 2*caster_radius)/2}" rpy="0 0 0"/>
+        <geometry><cylinder radius="0.012" length="${ground_clearance - 2*caster_radius}"/></geometry>
+        <material name="grey"/>
+      </visual>
+    </link>
+    <gazebo reference="${prefix}_caster_link">
+      <mu1>0.0</mu1>
+      <mu2>0.0</mu2>
+    </gazebo>
+  </xacro:macro>
 
+  <!-- Side tray. side = 1 for left, -1 for right -->
+  <xacro:macro name="tray" params="prefix side">
+    <joint name="${prefix}_tray_joint" type="fixed">
+      <parent link="chassis_link"/>
+      <child link="${prefix}_tray_link"/>
+      <origin xyz="${tray_length/2} ${side*(chassis_width + tray_width)/2} ${tray_height}" rpy="0 0 0"/>
+    </joint>
+    <link name="${prefix}_tray_link">
+      <inertial>
+        <mass value="${tray_mass}"/>
+        <inertia ixx="${tray_mass/12*(tray_width**2 + tray_thickness**2)}" ixy="0.0" ixz="0.0"
+                 iyy="${tray_mass/12*(tray_length**2 + tray_thickness**2)}" iyz="0.0"
+                 izz="${tray_mass/12*(tray_length**2 + tray_width**2)}"/>
+      </inertial>
+      <visual>
+        <geometry><box size="${tray_length} ${tray_width} ${tray_thickness}"/></geometry>
+        <material name="black"/>
+      </visual>
+      <collision>
+        <geometry><box size="${tray_length} ${tray_width} ${tray_thickness}"/></geometry>
+      </collision>
+    </link>
+  </xacro:macro>
+
+  <!-- Cup hole, drawn as a thin disc (URDF cannot cut holes) -->
+  <xacro:macro name="cup_hole" params="name x_from_back">
+    <joint name="${name}_joint" type="fixed">
+      <parent link="right_tray_link"/>
+      <child link="${name}_link"/>
+      <origin xyz="${x_from_back - tray_length/2} 0 ${tray_thickness/2 + 0.0005}" rpy="0 0 0"/>
+    </joint>
+    <link name="${name}_link">
+      <visual>
+        <geometry><cylinder radius="${hole_radius}" length="0.001"/></geometry>
+        <material name="wood"/>
+      </visual>
+    </link>
+  </xacro:macro>
+
+  <!-- ===================== Base ===================== -->
+  <link name="base_footprint"/>
   <joint name="base_footprint_joint" type="fixed">
     <parent link="base_footprint"/>
     <child link="base_link"/>
     <origin xyz="0 0 ${wheel_radius}" rpy="0 0 0"/>
   </joint>
-
   <link name="base_link"/>
 
-  <!-- ===================== Chassis ===================== -->
-  <!-- chassis_link origin = back-bottom-center of the chassis -->
+  <!-- ===================== Chassis (origin = back, bottom, center) ===================== -->
   <joint name="chassis_joint" type="fixed">
     <parent link="base_link"/>
     <child link="chassis_link"/>
     <origin xyz="${-axle_from_back} 0 ${ground_clearance - wheel_radius}" rpy="0 0 0"/>
   </joint>
-
   <link name="chassis_link">
-    <!-- Solid body of uniform density, values computed from the mesh (per 1 kg, scaled by mass) -->
     <inertial>
       <origin xyz="0.32939 0 0.16218" rpy="0 0 0"/>
       <mass value="${chassis_mass}"/>
@@ -118,146 +186,96 @@
                iyy="${chassis_mass*0.047268}" iyz="0.0"
                izz="${chassis_mass*0.051143}"/>
     </inertial>
-
     <visual>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry>
-        <mesh filename="package://waiter_description/meshes/chassis.stl"/>
-      </geometry>
+      <geometry><mesh filename="package://waiter_description/meshes/chassis.stl"/></geometry>
       <material name="white"/>
     </visual>
-
     <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry>
-        <mesh filename="package://waiter_description/meshes/chassis.stl"/>
-      </geometry>
+      <geometry><mesh filename="package://waiter_description/meshes/chassis.stl"/></geometry>
     </collision>
   </link>
 
   <!-- ===================== IMU ===================== -->
-  <!-- Frame for the IMU data coming from the Arduino. Set header.frame_id = "imu_link".
-       Axes follow ROS convention: x forward, y left, z up. If your sensor is mounted
-       rotated, change the rpy below. -->
   <joint name="imu_joint" type="fixed">
     <parent link="base_link"/>
     <child link="imu_link"/>
     <origin xyz="${imu_x} ${imu_y} ${imu_z}" rpy="0 0 0"/>
   </joint>
-
   <link name="imu_link">
     <visual>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry><box size="0.03 0.02 0.005"/></geometry>
       <material name="black"/>
     </visual>
   </link>
 
-  <!-- ===================== Wheels ===================== -->
+  <!-- ===================== Wheels, casters, trays ===================== -->
   <xacro:wheel prefix="left"  y_pos="${track_width/2}"/>
   <xacro:wheel prefix="right" y_pos="${-track_width/2}"/>
+  <xacro:caster prefix="left"  y_pos="${caster_spacing/2}"/>
+  <xacro:caster prefix="right" y_pos="${-caster_spacing/2}"/>
+  <xacro:tray prefix="left"  side="1"/>
+  <xacro:tray prefix="right" side="-1"/>
+  <xacro:cup_hole name="cup_hole_rear"  x_from_back="0.23"/>
+  <xacro:cup_hole name="cup_hole_front" x_from_back="0.33"/>
 
-  <!-- ===================== Front caster (ball) ===================== -->
-  <joint name="caster_joint" type="fixed">
-    <parent link="base_link"/>
-    <child link="caster_link"/>
-    <origin xyz="${caster_x_from_back - axle_from_back} 0 ${caster_radius - wheel_radius}" rpy="0 0 0"/>
-  </joint>
-
-  <link name="caster_link">
-    <inertial>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
-      <mass value="${caster_mass}"/>
-      <inertia ixx="${0.4*caster_mass*caster_radius*caster_radius}" ixy="0.0" ixz="0.0"
-               iyy="${0.4*caster_mass*caster_radius*caster_radius}" iyz="0.0"
-               izz="${0.4*caster_mass*caster_radius*caster_radius}"/>
-    </inertial>
-    <visual>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><sphere radius="${caster_radius}"/></geometry>
-      <material name="grey"/>
-    </visual>
-    <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
-      <geometry><sphere radius="${caster_radius}"/></geometry>
-    </collision>
-    <!-- Post that connects the ball to the chassis floor -->
-    <visual>
-      <origin xyz="0 0 ${caster_radius + (ground_clearance - 2*caster_radius)/2}" rpy="0 0 0"/>
-      <geometry><cylinder radius="0.01" length="${ground_clearance - 2*caster_radius}"/></geometry>
-      <material name="grey"/>
-    </visual>
-    <collision>
-      <origin xyz="0 0 ${caster_radius + (ground_clearance - 2*caster_radius)/2}" rpy="0 0 0"/>
-      <geometry><cylinder radius="0.01" length="${ground_clearance - 2*caster_radius}"/></geometry>
-    </collision>
-  </link>
-
-  <gazebo reference="caster_link">
-    <mu1>0.0</mu1>
-    <mu2>0.0</mu2>
-  </gazebo>
-
-  <!-- ===================== LiDAR (Slamtec RPLIDAR A1) ===================== -->
-  <!-- laser frame = the scan plane, x forward, z up. Use frame_id = "laser" in the driver (sllidar_ros2).
-       Mounted directly on the chassis top, 15 cm from the back, centered on the width. -->
+  <!-- ===================== LiDAR ===================== -->
   <joint name="laser_joint" type="fixed">
     <parent link="chassis_link"/>
     <child link="laser"/>
     <origin xyz="${lidar_x_from_back} ${lidar_y} ${chassis_top_z + lidar_scan_z}" rpy="0 0 ${lidar_yaw}"/>
   </joint>
-
+  <!-- RPLIDAR A1: 96.8 x 70.3 x 55 mm. Frame origin = scan plane, lidar_scan_z above the bottom -->
   <link name="laser">
     <inertial>
       <origin xyz="0 0 -0.01" rpy="0 0 0"/>
       <mass value="0.17"/>
       <inertia ixx="0.0001" ixy="0.0" ixz="0.0" iyy="0.0001" iyz="0.0" izz="0.0001"/>
     </inertial>
-    <!-- base box 96.8 x 70.3 x 23.5 mm -->
-    <visual>
-      <origin xyz="0 0 ${-lidar_scan_z + 0.01175}" rpy="0 0 0"/>
-      <geometry><box size="0.0968 0.0703 0.0235"/></geometry>
-      <material name="black"/>
-    </visual>
-    <!-- spinning head -->
-    <visual>
-      <origin xyz="0 0 ${-0.0095}" rpy="0 0 0"/>
-      <geometry><cylinder radius="0.035" length="0.019"/></geometry>
-      <material name="black"/>
-    </visual>
+    <visual><origin xyz="0 0 -0.0325" rpy="0 0 0"/><geometry><cylinder radius="0.03515" length="0.004"/></geometry><material name="black"/></visual>
+    <visual><origin xyz="-0.022 0 -0.0325" rpy="0 0 0"/><geometry><box size="0.044 0.05 0.004"/></geometry><material name="black"/></visual>
+    <visual><origin xyz="-0.044 0 -0.0325" rpy="0 0 0"/><geometry><cylinder radius="0.01765" length="0.004"/></geometry><material name="black"/></visual>
+    <visual><origin xyz="-0.047 0 -0.018" rpy="0 0 0"/><geometry><cylinder radius="0.012" length="0.025"/></geometry><material name="grey"/></visual>
+    <visual><origin xyz="-0.047 0 -0.0045" rpy="0 0 0"/><geometry><cylinder radius="0.006" length="0.004"/></geometry><material name="black"/></visual>
+    <visual><origin xyz="-0.0235 0 -0.0045" rpy="0 0 0"/><geometry><box size="0.047 0.014 0.002"/></geometry><material name="black"/></visual>
+    <visual><origin xyz="0 0 -0.018" rpy="0 0 0"/><geometry><cylinder radius="0.028" length="0.025"/></geometry><material name="grey"/></visual>
+    <visual><origin xyz="0 0 0.0025" rpy="0 0 0"/><geometry><cylinder radius="0.035" length="0.036"/></geometry><material name="black"/></visual>
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><cylinder radius="0.0353" length="0.013"/></geometry><material name="window"/></visual>
+    <visual><origin xyz="0 0 0.0208" rpy="0 0 0"/><geometry><cylinder radius="0.026" length="0.001"/></geometry><material name="grey"/></visual>
+    <visual><origin xyz="0.0353 0.012 0" rpy="0 1.5708 0"/><geometry><cylinder radius="0.005" length="0.001"/></geometry><material name="glass"/></visual>
+    <visual><origin xyz="0.0353 -0.012 0" rpy="0 1.5708 0"/><geometry><cylinder radius="0.004" length="0.001"/></geometry><material name="glass"/></visual>
     <collision>
-      <origin xyz="0 0 ${-lidar_scan_z + 0.01175}" rpy="0 0 0"/>
-      <geometry><box size="0.0968 0.0703 0.0235"/></geometry>
+      <origin xyz="-0.0132 0 ${-lidar_scan_z + 0.0275}" rpy="0 0 0"/>
+      <geometry><box size="0.0968 0.0703 0.055"/></geometry>
     </collision>
   </link>
 
-  <!-- Camera (Rapoo C260) will be added later on chassis_link, facing +x -->
-  <!-- ===================== Camera (ESTIMATE: measure on the robot) ===================== -->
-  <xacro:property name="camera_x" value="0.33"/>  <!-- forward from wheel axle -->
-  <xacro:property name="camera_y" value="0.15"/>  <!-- + is the robot's left -->
-  <xacro:property name="camera_z" value="0.30"/>  <!-- above wheel axle -->
-
+  <!-- ===================== Camera ===================== -->
   <joint name="camera_joint" type="fixed">
     <parent link="base_link"/>
     <child link="camera_link"/>
-    <origin xyz="${camera_x} ${camera_y} ${camera_z}" rpy="0 0 0"/>
+    <origin xyz="${camera_x_from_back - axle_from_back} ${camera_y} ${ground_clearance - wheel_radius + camera_height}" rpy="0 0 0"/>
   </joint>
-
   <link name="camera_link">
-    <visual>
-      <geometry><box size="0.03 0.08 0.04"/></geometry>
-      <material name="black"/>
-    </visual>
+    <!-- Rapoo C260, about 77 wide x 45 high x 49 deep (mm). Origin = centre of the camera head -->
+    <visual><origin xyz="0 0 0" rpy="0 0 0"/><geometry><box size="0.03 0.045 0.032"/></geometry><material name="black"/></visual>
+    <visual><origin xyz="0 0.0225 0" rpy="0 1.5708 0"/><geometry><cylinder radius="0.016" length="0.03"/></geometry><material name="black"/></visual>
+    <visual><origin xyz="0 -0.0225 0" rpy="0 1.5708 0"/><geometry><cylinder radius="0.016" length="0.03"/></geometry><material name="black"/></visual>
+    <visual><origin xyz="0.0165 0 0" rpy="0 1.5708 0"/><geometry><cylinder radius="0.0135" length="0.003"/></geometry><material name="grey"/></visual>
+    <visual><origin xyz="0.0185 0 0" rpy="0 1.5708 0"/><geometry><cylinder radius="0.0105" length="0.002"/></geometry><material name="black"/></visual>
+    <visual><origin xyz="0.0198 0 0" rpy="0 1.5708 0"/><geometry><cylinder radius="0.006" length="0.001"/></geometry><material name="glass"/></visual>
+    <visual><origin xyz="0.0155 0.028 0" rpy="0 0 0"/><geometry><box size="0.001 0.006 0.002"/></geometry><material name="grey"/></visual>
+    <visual><origin xyz="0.0155 -0.028 0" rpy="0 0 0"/><geometry><box size="0.001 0.006 0.002"/></geometry><material name="grey"/></visual>
+    <visual><origin xyz="-0.006 0 -0.017" rpy="1.5708 0 0"/><geometry><cylinder radius="0.006" length="0.028"/></geometry><material name="grey"/></visual>
+    <visual><origin xyz="-0.012 0 -0.0235" rpy="0 0 0"/><geometry><box size="0.04 0.03 0.007"/></geometry><material name="black"/></visual>
+    <visual><origin xyz="-0.012 0 -0.03" rpy="0 0 0"/><geometry><box size="0.04 0.07 0.006"/></geometry><material name="wood"/></visual>
   </link>
-
-  <!-- Camera image axes: z forward, x right, y down -->
   <joint name="camera_optical_joint" type="fixed">
     <parent link="camera_link"/>
     <child link="camera_optical_link"/>
-    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+    <origin xyz="0.02 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
   </joint>
-
   <link name="camera_optical_link"/>
+
   <!-- ===================== ros2_control ===================== -->
   <xacro:include filename="$(find waiter_description)/urdf/waiter_control.xacro"/>
 
